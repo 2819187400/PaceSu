@@ -21,12 +21,19 @@ static u32 priv_app_sid;
 static bool sids_resolved;
 
 /*
- * Disabled until SIDs are resolved and the boot-completed hook installs the probe.
- * disable_spoof is the single source of truth: the feature value must always be
- * derived from it, otherwise the manager shows "enabled" while no probe is armed.
+ * Upstream default: the feature is ON out of the box, so the boot-completed
+ * late init arms the probe on every boot without any manager toggle being
+ * flipped (this is why a fresh install already reports "enabled").
+ *
+ * disable_spoof is the armed/unarmed state of the kprobe, not the user's
+ * choice: it starts at 1 because nothing is hooked yet during early boot and
+ * only ksu_avc_spoof_enable() clears it after the SIDs resolved and the probe
+ * registered. The feature value reported by avc_spoof_feature_get() must be
+ * derived from disable_spoof, otherwise the manager reports a state the kernel
+ * never applied.
  */
 static atomic_t disable_spoof = ATOMIC_INIT(1);
-static bool ksu_avc_spoof_enabled;
+static bool ksu_avc_spoof_enabled = true;
 static bool boot_completed;
 
 #ifdef CONFIG_KPROBES
@@ -276,8 +283,18 @@ void __init ksu_avc_spoof_init(void)
     return;
 #endif
     avc_spoof_registered = !ksu_register_feature_handler(&avc_spoof_handler);
-    if (!avc_spoof_registered)
+    if (!avc_spoof_registered) {
         pr_err("avc_spoof: failed to register feature handler\n");
+        return;
+    }
+
+    /*
+     * Try to arm right away so the reported state is already truthful when the
+     * manager starts; if the policy is not ready yet this fails harmlessly and
+     * ksu_avc_spoof_late_init() retries at boot completed.
+     */
+    if (ksu_avc_spoof_enabled)
+        ksu_avc_spoof_enable();
 }
 
 void __exit ksu_avc_spoof_exit(void)
