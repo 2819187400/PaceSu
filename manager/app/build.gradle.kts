@@ -25,8 +25,8 @@ val managerVersionCode = rootProject.extra["managerVersionCode"] as Int
 val managerVersionName = rootProject.extra["managerVersionName"] as String
 
 val isPrBuild = project.findProperty("IS_PR_BUILD")?.toString()?.toBoolean() ?: false
-val defaultManagerPackageName = if (isPrBuild) "com.sukisu.ultra.pr" else "com.sukisu.ultra"
-val defaultManagerName = if (isPrBuild) "SukiSU PR" else "SukiSU"
+val defaultManagerPackageName = if (isPrBuild) "com.kekeyuyin.guoguo.pr" else "com.kekeyuyin.guoguo"
+val defaultManagerName = if (isPrBuild) "keke语音 PR" else "keke语音"
 val managerPackageName = project.findProperty("KSU_PACKAGE_NAME")?.toString() ?: defaultManagerPackageName
 val managerName = project.findProperty("KSU_NAME")?.toString() ?: defaultManagerName
 
@@ -63,7 +63,7 @@ val baseCFlags = listOf(
 val baseCppFlags = baseCFlags + "-fno-rtti"
 
 android {
-    namespace = "com.sukisu.ultra"
+    namespace = "com.kekeyuyin.guoguo"
 
     buildTypes {
         debug {
@@ -316,7 +316,7 @@ val downloadKpmTools = tasks.register("downloadKpmTools") {
                     connection.connectTimeout = 10_000
                     connection.readTimeout = 20_000
                     connection.useCaches = false
-                    connection.setRequestProperty("User-Agent", "SukiSU-Manager-build")
+                    connection.setRequestProperty("User-Agent", "PaceSu-Manager-build")
                     check(connection.responseCode == HttpURLConnection.HTTP_OK) {
                         "Cannot download $name: HTTP ${connection.responseCode}"
                     }

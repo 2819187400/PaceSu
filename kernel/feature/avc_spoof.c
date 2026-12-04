@@ -4,6 +4,7 @@
 #include <linux/atomic.h>
 #include <linux/version.h>
 #include <linux/string.h>
+#include <linux/errno.h>
 
 #include "policy/feature.h"
 #include "feature/avc_spoof.h"
@@ -17,10 +18,15 @@
 static u32 su_sid;
 static u32 ksu_sid;
 static u32 priv_app_sid;
+static bool sids_resolved;
 
-/* Disabled until SIDs are resolved and the boot-completed hook installs the probe. */
+/*
+ * Disabled until SIDs are resolved and the boot-completed hook installs the probe.
+ * disable_spoof is the single source of truth: the feature value must always be
+ * derived from it, otherwise the manager shows "enabled" while no probe is armed.
+ */
 static atomic_t disable_spoof = ATOMIC_INIT(1);
-static bool ksu_avc_spoof_enabled = true;
+static bool ksu_avc_spoof_enabled;
 static bool boot_completed;
 
 #ifdef CONFIG_KPROBES
@@ -90,33 +96,61 @@ static void destroy_avc_kprobe(struct kprobe **kp_ptr)
 }
 #endif /* CONFIG_KPROBES */
 
+static int resolve_avc_sid(const char *context, u32 *sid)
+{
+    int ret = security_secctx_to_secid(context, strlen(context), sid);
+
+    if (!ret)
+        pr_info("avc_spoof: %s SID: %u\n", context, *sid);
+    return ret;
+}
+
 static int get_avc_sids(void)
 {
+    /*
+     * priv_app carries per-device categories: AOSP uses c512,c768, but several
+     * vendor policies only define the base domain or a single category.  Probe
+     * them in order so the probe is not left unarmed on those devices.
+     */
+    static const char *const priv_app_contexts[] = {
+        "u:r:priv_app:s0:c512,c768",
+        "u:r:priv_app:s0",
+        "u:r:priv_app:s0:c768",
+        "u:r:priv_app:s0:c512",
+    };
+    unsigned int i;
     int ret;
 
-    ret = security_secctx_to_secid("u:r:su:s0", strlen("u:r:su:s0"), &su_sid);
-    if (ret) {
-        pr_info("avc_spoof: su SID not found\n");
-        return ret;
-    }
-    pr_info("avc_spoof: su SID: %u\n", su_sid);
+    if (sids_resolved)
+        return 0;
 
-    ret = security_secctx_to_secid("u:r:ksu:s0", strlen("u:r:ksu:s0"), &ksu_sid);
-    if (ret) {
-        pr_info("avc_spoof: ksu SID not found\n");
-        return ret;
-    }
-    pr_info("avc_spoof: ksu SID: %u\n", ksu_sid);
+    if (!su_sid) {
+        ret = resolve_avc_sid("u:r:su:s0", &su_sid);
+        if (ret) {
+            pr_info("avc_spoof: su SID not found\n");
+            return ret;
+        }
 
-    ret = security_secctx_to_secid("u:r:priv_app:s0:c512,c768",
-                                   strlen("u:r:priv_app:s0:c512,c768"),
-                                   &priv_app_sid);
-    if (ret) {
-        pr_info("avc_spoof: priv_app SID not found\n");
-        return ret;
+        ret = resolve_avc_sid("u:r:ksu:s0", &ksu_sid);
+        if (ret) {
+            /* No ksu domain in this policy: keep su covered and move on. */
+            ksu_sid = su_sid;
+            pr_info("avc_spoof: ksu SID not found, reusing su SID\n");
+        }
     }
-    pr_info("avc_spoof: priv_app SID: %u\n", priv_app_sid);
-    return 0;
+
+    for (i = 0; i < sizeof(priv_app_contexts) / sizeof(priv_app_contexts[0]); i++) {
+        if (!resolve_avc_sid(priv_app_contexts[i], &priv_app_sid)) {
+            sids_resolved = true;
+            return 0;
+        }
+    }
+
+    /* All three SIDs must be known, otherwise the handler would compare
+     * against a zero priv_app SID and silently rewrite nothing.
+     */
+    pr_info("avc_spoof: priv_app SID not found\n");
+    return -ENOENT;
 }
 
 void ksu_avc_spoof_disable(void)
@@ -131,10 +165,17 @@ void ksu_avc_spoof_disable(void)
 
 void ksu_avc_spoof_enable(void)
 {
-    int ret = get_avc_sids();
+    int ret;
 
+#ifdef CONFIG_KPROBES
+    if (!atomic_read(&disable_spoof) && slow_avc_audit_kp)
+        return; /* already armed */
+#endif
+
+    ret = get_avc_sids();
     if (ret) {
         pr_info("avc_spoof: SID resolution failed: %d\n", ret);
+        atomic_set(&disable_spoof, 1);
         return;
     }
 
@@ -151,13 +192,23 @@ void ksu_avc_spoof_enable(void)
     atomic_set(&disable_spoof, 0);
     pr_info("avc_spoof: slow_avc_audit spoofing enabled\n");
 #else
+    atomic_set(&disable_spoof, 1);
     pr_err("avc_spoof: CONFIG_KPROBES is disabled\n");
 #endif
 }
 
 static int avc_spoof_feature_get(u64 *value)
 {
-    *value = ksu_avc_spoof_enabled ? 1 : 0;
+#ifdef CONFIG_KPROBES
+    /*
+     * Report the real state of the probe, not the last requested value: the
+     * manager and `ksud feature save` both read this, so reporting a value the
+     * kernel never applied is what makes the toggle look enabled yet do nothing.
+     */
+    *value = (!atomic_read(&disable_spoof) && slow_avc_audit_kp) ? 1 : 0;
+#else
+    *value = 0;
+#endif
     return 0;
 }
 
@@ -165,20 +216,36 @@ static int avc_spoof_feature_set(u64 value)
 {
     bool enable = value != 0;
 
-    if (enable == ksu_avc_spoof_enabled) {
-        pr_info("avc_spoof: no need to change\n");
+    /*
+     * Never early-return on "the flag already matches": the probe can be down
+     * while the flag says on (previous SID/kprobe failure, or a toggle flipped
+     * before boot completed), and returning success there is exactly what makes
+     * the manager show an enabled switch that does nothing.
+     */
+    ksu_avc_spoof_enabled = enable;
+
+    if (!enable) {
+        ksu_avc_spoof_disable();
         return 0;
     }
 
-    ksu_avc_spoof_enabled = enable;
-    if (boot_completed) {
-        if (enable)
-            ksu_avc_spoof_enable();
-        else
-            ksu_avc_spoof_disable();
+    /* Arm immediately instead of waiting for boot completed: SIDs are usually
+     * resolvable as soon as the policy is loaded, and a runtime toggle must take
+     * effect now.
+     */
+    ksu_avc_spoof_enable();
+    if (!atomic_read(&disable_spoof))
+        return 0;
+
+    if (!boot_completed) {
+        /* Keep the intent; ksu_avc_spoof_late_init() retries once boot is done. */
+        pr_info("avc_spoof: deferred until boot completed\n");
+        return 0;
     }
-    pr_info("avc_spoof: set to %d\n", enable);
-    return 0;
+
+    /* Do not keep a flag the kernel could not back with a live probe. */
+    ksu_avc_spoof_enabled = false;
+    return -EIO;
 }
 
 static const struct ksu_feature_handler avc_spoof_handler = {
@@ -192,8 +259,14 @@ static bool avc_spoof_registered;
 void ksu_avc_spoof_late_init(void)
 {
     boot_completed = true;
-    if (ksu_avc_spoof_enabled)
-        ksu_avc_spoof_enable();
+    if (!ksu_avc_spoof_enabled)
+        return;
+
+    ksu_avc_spoof_enable();
+    if (atomic_read(&disable_spoof)) {
+        /* Boot is over: either it works now or the manager must show it off. */
+        ksu_avc_spoof_enabled = false;
+    }
 }
 
 void __init ksu_avc_spoof_init(void)
@@ -209,8 +282,8 @@ void __init ksu_avc_spoof_init(void)
 
 void __exit ksu_avc_spoof_exit(void)
 {
-    if (ksu_avc_spoof_enabled)
-        ksu_avc_spoof_disable();
+    /* Unconditional: the probe may still be armed after a failed set(). */
+    ksu_avc_spoof_disable();
     if (avc_spoof_registered)
         ksu_unregister_feature_handler(KSU_FEATURE_AVC_SPOOF);
 }
