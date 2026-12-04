@@ -28,11 +28,11 @@ fun getGitDescribe(): String {
 
 fun getVersionCode(): Int {
     val commitCount = getGitCommitCount()
-    val major = 4
+    val major = 5
     val end = 2815
     return major * 10000 + commitCount - end
 }
 
 fun getVersionName(): String {
-    return getGitDescribe()
+    return "5.1.0"
 }
