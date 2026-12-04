@@ -1,4 +1,4 @@
-@file:Suppress("UnstableApiUsage")
+﻿@file:Suppress("UnstableApiUsage")
 
 import com.google.protobuf.gradle.id
 import java.net.HttpURLConnection
@@ -26,7 +26,7 @@ val managerVersionName = rootProject.extra["managerVersionName"] as String
 
 val isPrBuild = project.findProperty("IS_PR_BUILD")?.toString()?.toBoolean() ?: false
 val defaultManagerPackageName = if (isPrBuild) "com.kekeyuyin.guoguo.pr" else "com.kekeyuyin.guoguo"
-val defaultManagerName = if (isPrBuild) "keke语音 PR" else "keke语音"
+val defaultManagerName = if (isPrBuild) "keke璇煶 PR" else "keke璇煶"
 val managerPackageName = project.findProperty("KSU_PACKAGE_NAME")?.toString() ?: defaultManagerPackageName
 val managerName = project.findProperty("KSU_NAME")?.toString() ?: defaultManagerName
 
@@ -306,7 +306,7 @@ val downloadKpmTools = tasks.register("downloadKpmTools") {
             root.resolve("assets/kpm/kpimg").isFile
     }
     doLast {
-        val baseUrl = "https://raw.githubusercontent.com/ShirkNeko/SukiSU_patch/refs/heads/main/kpm"
+        val baseUrl = "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU_patch/main/kpm"
         val downloads = listOf("kptools-android", "kpimg").associateWith { name ->
             val target = temporaryDir.resolve(name)
             val url = "$baseUrl/$name"
