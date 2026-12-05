@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.DeveloperMode
 import androidx.compose.material.icons.filled.DisplaySettings
 import androidx.compose.material.icons.filled.Fence
 import androidx.compose.material.icons.filled.FlashOn
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LayersClear
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Palette
@@ -473,19 +472,6 @@ fun SettingPagerMaterial(
                                 IconTile(
                                     Icons.Filled.BugReport,
                                     customText(CustomTextKey.SETTING_SEND_LOG)
-                                )
-                            },
-                        )
-                    },
-                    {
-                        val aboutTitle = customText(CustomTextKey.PAGE_ABOUT)
-                        SegmentedListItem(
-                            onClick = actions.onOpenAbout,
-                            headlineContent = { Text(aboutTitle) },
-                            leadingContent = {
-                                IconTile(
-                                    Icons.Filled.Info,
-                                    aboutTitle
                                 )
                             },
                         )

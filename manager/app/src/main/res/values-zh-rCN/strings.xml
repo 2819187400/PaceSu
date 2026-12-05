@@ -745,7 +745,7 @@
     <string name="app_icon_summary">选择内置图标，或导入图标包</string>
     <string name="settings_home_title">主页顶栏名称</string>
     <string name="settings_home_title_default">使用应用名称</string>
-    <string name="settings_home_title_hint">输入自定义名称；留空则恢复应用名称。</string>
+    <string name="settings_home_title_hint">输入自定义名称，留空则恢复为 PaceSu。</string>
     <string name="settings_export_background">导出背景图片</string>
     <string name="settings_export_background_summary">将当前生效的自定义背景图片另存到设备</string>
     <string name="theme_import_dialog_title">应用主题包</string>

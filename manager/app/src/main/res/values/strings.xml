@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home">Home</string>
+    <string name="home_title_default" translatable="false">PaceSu</string>
     <string name="home_not_installed">Not installed</string>
     <string name="home_click_to_install">Tap to install</string>
     <string name="home_working">Working</string>
@@ -749,7 +750,7 @@
     <string name="app_icon_summary">Choose a built-in icon or import an icon pack</string>
     <string name="settings_home_title">Home top bar title</string>
     <string name="settings_home_title_default">Using app name</string>
-    <string name="settings_home_title_hint">Enter a name; leave blank to restore the app name.</string>
+    <string name="settings_home_title_hint">Enter a name or leave it blank to restore PaceSu.</string>
     <string name="settings_export_background">Export background image</string>
     <string name="settings_export_background_summary">Save active custom background to device storage</string>
     <string name="settings_export_images">Export theme images</string>

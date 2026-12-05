@@ -605,7 +605,7 @@
     <string name="app_icon_summary">選擇內建圖示，或匯入圖示包</string>
     <string name="settings_home_title">首頁頂欄名稱</string>
     <string name="settings_home_title_default">使用應用名稱</string>
-    <string name="settings_home_title_hint">輸入自訂名稱；留空則還原為應用名稱。</string>
+    <string name="settings_home_title_hint">輸入自訂名稱，留空則還原為 PaceSu。</string>
     <string name="settings_export_background">匯出背景圖片</string>
     <string name="settings_export_background_summary">將目前生效的自訂背景圖片另存到裝置</string>
     <string name="theme_import_dialog_title">套用主題包</string>

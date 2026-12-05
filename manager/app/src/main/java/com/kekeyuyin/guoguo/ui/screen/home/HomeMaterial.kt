@@ -28,9 +28,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
@@ -82,9 +79,6 @@ import com.kekeyuyin.guoguo.ui.component.WarningLevel
 import com.kekeyuyin.guoguo.ui.component.HomeCardStickerOverlays
 import com.kekeyuyin.guoguo.ui.component.dialog.rememberConfirmDialog
 import com.kekeyuyin.guoguo.ui.component.material.ExpressiveScaffold
-import com.kekeyuyin.guoguo.ui.component.material.IconTile
-import com.kekeyuyin.guoguo.ui.component.material.SegmentedColumn
-import com.kekeyuyin.guoguo.ui.component.material.SegmentedListItem
 import com.kekeyuyin.guoguo.ui.component.material.TonalCard
 import com.kekeyuyin.guoguo.ui.component.material.expressiveTopAppBarColors
 import com.kekeyuyin.guoguo.ui.component.rebootlistpopup.RebootListPopup
@@ -172,7 +166,6 @@ fun HomePagerMaterial(
             }
             StatsRow(state = state, actions = actions)
             InfoCard(systemInfo = state.systemInfo, showFullStatus = state.showFullStatus)
-            SupportLinks(onOpenUrl = actions.onOpenUrl)
             Spacer(
                 Modifier.height(
                     bottomInnerPadding + if (!Natives.isFullFeatured())
@@ -592,39 +585,6 @@ private fun WarningCard(
 }
 
 @Composable
-private fun SupportLinks(
-    onOpenUrl: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val learnMoreUrl = stringResource(R.string.home_learn_kernelsu_url)
-
-    SegmentedColumn(modifier = modifier.fillMaxWidth()) {
-        item {
-            SegmentedListItem(
-                onClick = { onOpenUrl("https://patreon.com/weishu") },
-                headlineContent = { Text(stringResource(R.string.home_support_title)) },
-                supportingContent = { Text(stringResource(R.string.home_support_content)) },
-                leadingContent = {
-                    IconTile(Icons.Filled.VolunteerActivism, stringResource(R.string.home_support_title))
-                },
-                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
-            )
-        }
-        item {
-            SegmentedListItem(
-                onClick = { onOpenUrl(learnMoreUrl) },
-                headlineContent = { Text(stringResource(R.string.home_learn_kernelsu)) },
-                supportingContent = { Text(stringResource(R.string.home_click_to_learn_kernelsu)) },
-                leadingContent = {
-                    IconTile(Icons.AutoMirrored.Filled.MenuBook, stringResource(R.string.home_learn_kernelsu))
-                },
-                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
-            )
-        }
-    }
-}
-
-@Composable
 private fun SpecSheet(
     rows: List<Pair<String, String>>,
     modifier: Modifier = Modifier,
@@ -731,14 +691,14 @@ private fun InfoCard(
 private fun StatusCardActivatedPreview() {
     StatusCard(
         state = previewHomeScreenState(ksuVersion = 12345, lkmMode = true),
-        actions = HomeActions({}, {})
+        actions = HomeActions({})
     )
 }
 
 @Preview(name = "Not Activated")
 @Composable
 private fun StatusCardNotActivatedPreview() {
-    StatusCard(state = previewHomeScreenState(ksuVersion = null, lkmMode = null), actions = HomeActions({}, {}))
+    StatusCard(state = previewHomeScreenState(ksuVersion = null, lkmMode = null), actions = HomeActions({}))
 }
 
 @Preview(name = "Permissive")
@@ -746,7 +706,7 @@ private fun StatusCardNotActivatedPreview() {
 private fun StatusCardPermissivePreview() {
     StatusCard(
         state = previewHomeScreenState(ksuVersion = null, lkmMode = null, selinuxStatus = "Permissive"),
-        actions = HomeActions({}, {})
+        actions = HomeActions({})
     )
 }
 
@@ -755,7 +715,7 @@ private fun StatusCardPermissivePreview() {
 private fun StatusCardJailbreakPreview() {
     StatusCard(
         state = previewHomeScreenState(ksuVersion = 12345, lkmMode = true, isLateLoadMode = true),
-        actions = HomeActions({}, {})
+        actions = HomeActions({})
     )
 }
 
@@ -786,7 +746,7 @@ private fun HomeScreenPreviewContent(
             modifier = Modifier.padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            val actions = HomeActions({}, {})
+            val actions = HomeActions({})
             StatusCard(
                 state = previewHomeScreenState(
                     ksuVersion = ksuVersion,
@@ -798,7 +758,6 @@ private fun HomeScreenPreviewContent(
                 actions = actions
             )
             InfoCard(previewSystemInfo.copy(selinuxStatus = selinuxStatus), showFullStatus = true)
-            SupportLinks(onOpenUrl = {})
         }
     }
 }

@@ -30,13 +30,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
@@ -99,10 +96,7 @@ import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.kekeyuyin.guoguo.BuildConfig
 import com.kekeyuyin.guoguo.R
-import com.kekeyuyin.guoguo.ui.component.material.IconTile
 import com.kekeyuyin.guoguo.ui.component.HomeCardStickerOverlays
-import com.kekeyuyin.guoguo.ui.component.material.SegmentedColumn
-import com.kekeyuyin.guoguo.ui.component.material.SegmentedListItem
 import com.kekeyuyin.guoguo.ui.component.material.expressiveTopAppBarColors
 import com.kekeyuyin.guoguo.ui.component.miuix.AppCard
 import com.kekeyuyin.guoguo.ui.component.statustag.StatusTagMaterial
@@ -133,7 +127,6 @@ import top.yukonga.miuix.kmp.basic.NavigationBarItem
 import top.yukonga.miuix.kmp.basic.Surface as MiuixSurface
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TopAppBar
-import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeColorSpec
@@ -573,7 +566,6 @@ private fun MiuixPreviewScreen(spec: ThemePreviewSpec, modifier: Modifier = Modi
             MiuixPreviewHeroCard(spec)
             MiuixPreviewStatsRow()
             MiuixPreviewNoticeCard()
-            MiuixPreviewLinksCard()
             MiuixPreviewSpecCard()
             Spacer(Modifier.weight(1f))
         }
@@ -585,7 +577,7 @@ private fun MiuixPreviewScreen(spec: ThemePreviewSpec, modifier: Modifier = Modi
 private fun MiuixPreviewTopBar(spec: ThemePreviewSpec) {
     val colors = MiuixTheme.colorScheme
     TopAppBar(
-        title = spec.customHomeTitle.ifBlank { stringResource(R.string.app_name) },
+        title = spec.customHomeTitle.ifBlank { stringResource(R.string.home_title_default) },
         color = Color.Transparent,
         titleColor = colors.onSurface,
         largeTitleColor = colors.onBackground,
@@ -818,39 +810,6 @@ private fun MiuixPreviewStatsRow() {
 }
 
 @Composable
-private fun MiuixPreviewLinksCard() {
-    val colors = MiuixTheme.colorScheme
-    AppCard(
-        modifier = Modifier.fillMaxWidth(),
-        colors = backgroundAwareCardColors(),
-    ) {
-        ArrowPreference(
-            title = stringResource(R.string.home_support_title),
-            startAction = {
-                MiuixIcon(
-                    imageVector = Icons.Filled.VolunteerActivism,
-                    contentDescription = null,
-                    modifier = Modifier.padding(end = 6.dp),
-                    tint = colors.onBackground,
-                )
-            },
-        )
-        HorizontalDivider()
-        ArrowPreference(
-            title = stringResource(R.string.home_learn_kernelsu),
-            startAction = {
-                MiuixIcon(
-                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                    contentDescription = null,
-                    modifier = Modifier.padding(end = 6.dp),
-                    tint = colors.onBackground,
-                )
-            },
-        )
-    }
-}
-
-@Composable
 private fun MiuixPreviewBottomBar(spec: ThemePreviewSpec) {
     val colors = MiuixTheme.colorScheme
     if (spec.floatingBottomBar) {
@@ -980,7 +939,6 @@ private fun MaterialPreviewScreen(spec: ThemePreviewSpec, modifier: Modifier = M
             MaterialPreviewHeroCard(spec)
             MaterialPreviewStatsRow()
             MaterialPreviewNoticeCard()
-            MaterialPreviewLinksCard()
             MaterialPreviewSpecCard()
             Spacer(Modifier.weight(1f))
         }
@@ -992,7 +950,7 @@ private fun MaterialPreviewScreen(spec: ThemePreviewSpec, modifier: Modifier = M
 private fun MaterialPreviewTopBar(spec: ThemePreviewSpec) {
     val colors = MaterialTheme.colorScheme
     LargeFlexibleTopAppBar(
-        title = { MaterialText(spec.customHomeTitle.ifBlank { stringResource(R.string.app_name) }) },
+        title = { MaterialText(spec.customHomeTitle.ifBlank { stringResource(R.string.home_title_default) }) },
         expandedHeight = 104.dp,
         collapsedHeight = 56.dp,
         windowInsets = WindowInsets(0, 0, 0, 0),
@@ -1217,40 +1175,6 @@ private fun MaterialPreviewSpecCard() {
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun MaterialPreviewLinksCard() {
-    SegmentedColumn(modifier = Modifier.fillMaxWidth()) {
-        item {
-            SegmentedListItem(
-                headlineContent = { MaterialText(stringResource(R.string.home_support_title)) },
-                leadingContent = {
-                    IconTile(Icons.Filled.VolunteerActivism, null)
-                },
-                trailingContent = {
-                    MaterialIcon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                    )
-                },
-            )
-        }
-        item {
-            SegmentedListItem(
-                headlineContent = { MaterialText(stringResource(R.string.home_learn_kernelsu)) },
-                leadingContent = {
-                    IconTile(Icons.AutoMirrored.Filled.MenuBook, null)
-                },
-                trailingContent = {
-                    MaterialIcon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                    )
-                },
-            )
         }
     }
 }

@@ -16,9 +16,9 @@ extern bool ksu_bundled;
 extern struct selinux_policy *backup_sepolicy;
 extern bool ksu_no_custom_rc;
 
-// SukiSU Ultra kernel su version full strings
+// Full PaceSu kernel version supplied by Kbuild.
 #ifndef KSU_VERSION_FULL
-#define KSU_VERSION_FULL "v3.x-00000000@unknown"
+#define KSU_VERSION_FULL "v5.1.0-unknown@answ1r"
 #endif
 
 static inline int startswith(char *s, char *prefix)

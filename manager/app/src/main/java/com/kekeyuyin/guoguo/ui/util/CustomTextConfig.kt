@@ -29,7 +29,7 @@ enum class CustomTextKey(
     val formatArgs: List<CustomTextArg> = emptyList(),
 ) {
     // 首頁抬頭
-    HOME_TITLE("home.title", R.string.settings_home_title, R.string.app_name, CustomTextGroup.HOME),
+    HOME_TITLE("home.title", R.string.settings_home_title, R.string.home_title_default, CustomTextGroup.HOME),
 
     // 首頁狀態英雄卡
     HOME_STATUS_WORKING("home.status_working", R.string.home_working, R.string.home_working, CustomTextGroup.HOME),

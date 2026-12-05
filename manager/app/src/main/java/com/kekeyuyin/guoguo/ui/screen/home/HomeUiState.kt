@@ -102,7 +102,6 @@ data class HomeUiState(
 @Immutable
 data class HomeActions(
     val onInstallClick: () -> Unit,
-    val onOpenUrl: (String) -> Unit,
     val onJailbreakClick: () -> Unit = {},
     val onSuperuserClick: () -> Unit = {},
     val onModuleClick: () -> Unit = {},
